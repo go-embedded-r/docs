@@ -522,6 +522,42 @@ as in slice 23, and the distributions (slices 26 and 27). The timing against R i
 deferred (the load was above 100): open item go-embedded-r/r#48; the size is
 tracked as go-embedded-r/r#62.
 
+## Two fixes after slice 26 (v0.28.1 and v0.28.2)
+
+**v0.28.1** ([pull request 65](https://github.com/go-embedded-r/r/pull/65), closes issue 60; 2026-11-28).
+`print` of a matrix without row names sized the `[i,]` labels from the number of
+rows, where R sizes them from the number plus one. A matrix of 9, 99 or 999
+rows printed its labels one column narrower than R (`[1,]` over `[9,]` instead
+of ` [1,]`); the other row counts were right, because the width is the same for
+`n` and `n + 1` unless `n + 1` gains a digit. Found by comparing the output
+with the oracle over 9 to 1 000 rows (`testdata/eval/print60.R`); it was never
+a regression of v0.8.2, which changed how dimnames are padded and not these
+default labels.
+
+**v0.28.2** ([pull request 66](https://github.com/go-embedded-r/r/pull/66), closes issue 61; 2026-11-28).
+`signif` of a subnormal. The contract: round the exact binary value of `x` to
+`d` significant decimal digits, then take the nearest representable double
+(`eval/signif_subnormal.go`, integer arithmetic, so no intermediate product is
+rounded). `TestSignifSubnormalContract` asserts it against `math/big`
+(`big.Float.Text` and `strconv.ParseFloat`, written without the code under
+test) for the first 3 000 subnormals, both sides of every power of ten from
+1e-323 to 1e-308, 3 000 random ones, `d` from 1 to 22 and both signs. The cause:
+the old code scaled `x` by powers of ten in `float64` (`x * 1e306 * 10^k`, then
+back), which rounds two or three times, and took its decimal exponent from the
+shortest decimal form, which can sit across a power of ten.
+
+**Divergence, recorded and not copied**: R 4.6.2 (linux/amd64) differs from this
+contract for subnormals near the smallest normal number: in a sample of 5 372
+cases (`d` from 1 to 17, 316 subnormals, drawn uniformly over the bit patterns,
+so nearly all above 1e-310) R's answer differed in 3 569, by up to 201 units of
+2^-1074 (5 cases at 1e-310, 942 at 1e-309, 2 622 at 1e-308; for instance
+`signif(2^-1022 - 2^-1074, 1)` is `1.9999999999999993e-308` in R and
+`1.9999999999999998e-308`, the double nearest 2e-308, here); the cases below
+1e-310 that the sample and the goldens hold (some twenty subnormals down to
+2^-1074) agree. The goldens (`testdata/eval/signif61.R`) therefore hold only
+cases where R agrees, and `TestSignifSubnormalDivergesFromR` pins three where it
+does not.
+
 ## The continuous distributions (slice 26, M4, v0.28.0)
 
 v0.28.0 (slice 26, the third slice of M4; [pull request 63](https://github.com/go-embedded-r/r/pull/63))
