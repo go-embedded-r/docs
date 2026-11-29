@@ -522,6 +522,78 @@ as in slice 23, and the distributions (slices 26 and 27). The timing against R i
 deferred (the load was above 100): open item go-embedded-r/r#48; the size is
 tracked as go-embedded-r/r#62.
 
+## The discrete, rank and studentized-range distributions (slice 27, M4, v0.29.0)
+
+v0.29.0 (slice 27, the fourth slice of M4; [pull request 69](https://github.com/go-embedded-r/r/pull/69);
+2026-11-29) adds the discrete, rank and studentized-range distributions. The
+plan of M4 is [M4 plan / numerics]({{< relref "m4-plan" >}}).
+
+**Added**: `d`, `p` and `q` of `binom`, `pois`, `geom`, `hyper`, `nbinom` (`size`
+with `prob` or `mu`), `wilcox` and `signrank`, and `ptukey` and `qtukey`, with
+`log`, `lower.tail`, `log.p`, R's integer checks and warnings (`non-integer x`),
+and its parameter edges. The first five are bound to go-statistics/stats v0.1.1;
+stats has no rank or Tukey distribution, so the exact `wilcox` and `signrank`
+tables are built here in double-double arithmetic, and `ptukey` is two
+Gauss-Legendre integrals of the definition (`?Tukey`, Copenhaver and Holland
+1988).
+
+**Bound** (worst error in ulps against double-double and math/big oracles;
+asserted at 4 ulp, quantiles exact):
+
+| family | plain | log | quantile |
+|---|---|---|---|
+| binom | 1 | 1 | exact |
+| nbinom | 1 | 1 | exact |
+| geom | 1 | 0 | exact |
+| hyper | 0 | 0 | exact |
+| pois | 1 | | |
+| wilcox, signrank | 1 | | exact |
+
+`ptukey` for two means is compared with a 320-bit closed form: absolute error
+5.2e-15 (asserted below 1e-11); for more means the quadrature is the same and
+`qtukey` is asserted to invert `ptukey` to 1e-10. R's own `qtukey` is a secant
+iteration good to about 1e-4, ours solves to a relative 1e-12. **Tolerance of
+the oracle fuzz**: the cases that go through the C library are compared after
+`signif(, 9)` (`signif(, 6)` at the parameter edges) and within 4 ulp, because
+R's `pbinom` and `ppois` are not correctly rounded (the largest difference seen
+is 3 ulp).
+
+**Gates**: `rparity evalfuzz --mode slice27` (seeds 41 to 44, 800 programs each,
+over binom, pois, geom, hyper, nbinom, wilcox, signrank and tukey) has 0 differ
+after the last code change (seed 44 had found `pnbinom(-1, -1, mu = 0)`, NaN in
+R: the check is back, with a test); the goldens `testdata/eval/slice27a.R`,
+`slice27b.R`, `slice27c.R` agree; basecov stays at 1 118 of 1 362 (82.1 %);
+`FuzzEval` (60 s, 1.08 million executions) found no crasher; `govulncheck` is
+clean; wasip1 builds, and its tests run under wazero in CI. **Mutation sweep**
+of `eval/slice27.go`, `slice27_rank.go`, `slice27_tukey.go` and
+`cmd/rparity/evalfuzz_slice27.go`, with no skip: the first sweep had 46
+survivors out of 87; they became value tests or removed guards that a lower
+layer already held; the last sweeps have 0 survivors and 0 hung (3 guards that
+index a slice are held by a panic only, the ceiling for an indexing guard).
+**Bombs** (`eval/bomb_slice27_test.go`): rank tables beyond m * n of 2^17 or n
+of 1000, extreme sizes and results that do not fit are refused before
+allocating. **Size**: the js wasm of a minimal program grows from 15 064 332 to
+15 417 057 bytes (+2.3 %), wasip1 from 15 015 289 to 15 367 973
+(`testdata/sizebudget.json`). **Timing**: deferred, the machine load was above
+the limit for a measurement (go-embedded-r/r#48).
+
+**Limits and divergences**: R's `dwilcox`, `pwilcox` and `qwilcox` give wrong
+answers when one call varies both `m` and `n` (R caches its table across the
+elements: `qwilcox(c(.5, .5), 30, c(25, 6), lower.tail = FALSE)` is `375 49`, the
+true answer `375 90`), so the fuzz keeps `m` and `n` scalar and ours answers the
+true values; `df` above 25000 is treated as infinite in `ptukey`, as R does;
+`qtukey` is fuzzed through `ptukey(qtukey(p))` to three digits and without
+`nranges` (R answers NaN, `convergence failed`, for many `nranges` above 1); the
+rank limits are `m * n` of at most 2^17, `n` of at most 1000 and `nmeans` of at
+most 10 000; the log-probability tails of the quantiles are capped at e^-20 in
+the fuzz (R's `qhyper` has about 2e-13 of slack there); the geometric quantile
+keeps R's relative slack of 1e-12; R returns -0 from `qpois`, `qbinom` and
+`qnbinom` where the answer is 0, ours 0 (no golden); `ptukey` is accurate to an
+absolute 1e-11 in the extreme tails, where P saturates, so
+`qtukey(1 - 1e-16, ...)` is a finite 6736 and not the true 1e8; the non-central
+`t`, `beta` and `f` stay refused (stats has no version of them). **Deferred**:
+the non-central families and the `r*` samplers (slice 28).
+
 ## Two fixes after slice 26 (v0.28.1 and v0.28.2)
 
 **v0.28.1** ([pull request 65](https://github.com/go-embedded-r/r/pull/65), closes issue 60; 2026-11-28).

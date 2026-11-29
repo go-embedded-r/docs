@@ -4,11 +4,11 @@ linkTitle: "Home"
 type: docs
 cascade:
   type: docs
-description: "A pure-Go, embeddable R interpreter, in development: v0.28.2 completes M0 (oracle harness against GNU R 4.6.2), M1 (parser and deparse) and M2 (evaluator); M3 (base R) ended at slice 23 and 82.1 % of base's exports agree with R; M4 (numerics) has started with the random streams, the special functions and the continuous distributions; M5 to M8 are planned."
+description: "A pure-Go, embeddable R interpreter, in development: v0.29.0 completes M0 (oracle harness against GNU R 4.6.2), M1 (parser and deparse) and M2 (evaluator); M3 (base R) ended at slice 23 and 82.1 % of base's exports agree with R; M4 (numerics) has started with the random streams, the special functions, the continuous distributions and the discrete, rank and studentized-range distributions; M5 to M8 are planned."
 ---
 
 **go-embedded-r is in development.
-[v0.28.2](https://github.com/go-embedded-r/r/releases/tag/v0.28.2) (2026-11-28)
+[v0.29.0](https://github.com/go-embedded-r/r/releases/tag/v0.29.0) (2026-11-29)
 of [go-embedded-r/r](https://github.com/go-embedded-r/r) completes milestone M0
 (the oracle harness, against the pinned GNU R 4.6.2), milestone M1 (the
 parser and `deparse`, package `syntax`), which agrees with R's tree, tokens,
