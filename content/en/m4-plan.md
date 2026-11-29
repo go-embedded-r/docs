@@ -4,7 +4,7 @@ weight: 27
 description: "M4 (numerics and the random streams of R): slices 24 to 31 are done (v0.33.0), which completes M4, except `SANN`, `nlm` and `nlminb`, refused pending go-numerics/optimize; the contract of each slice and the upstream gaps."
 ---
 
-<!-- From docs/m4-plan.md of go-embedded-r/r on main (v0.33.0). Change that first, then here. -->
+<!-- From docs/m4-plan.md of go-embedded-r/r on main (v0.33.1). Change that first, then here. -->
 
 Status: slice 31 done (v0.33.0; see README), which completes M4 (slices 24 to 31), except what stays refused pending go-numerics/optimize: `SANN`, `nlm` and `nlminb` (slice 30). Slice 30 done (v0.32.0). Slice 29 done (v0.31.0). Slice 28 done (v0.30.0). Slice 27 done (v0.29.0, 82.1 % of base). Slice 26 done (v0.28.0). M3 ended at slice 23 (v0.25.0, 81.1 % of base).
 
