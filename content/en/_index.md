@@ -4,11 +4,11 @@ linkTitle: "Home"
 type: docs
 cascade:
   type: docs
-description: "A pure-Go, embeddable R interpreter, in development: v0.32.1 completes M0 (oracle harness against GNU R 4.6.2), M1 (parser and deparse) and M2 (evaluator); M3 (base R) ended at slice 23 and 82.1 % of base's exports agree with R; M4 (numerics) has started with the random streams, the special functions, the continuous distributions, the discrete, rank and studentized-range distributions, the random samplers, the one-dimensional search and polynomial roots and the multi-dimensional optimisers `optim`, `optimHess` and `constrOptim`; M5 to M8 are planned."
+description: "A pure-Go, embeddable R interpreter, in development: v0.33.0 completes M0 (oracle harness against GNU R 4.6.2), M1 (parser and deparse) and M2 (evaluator); M3 (base R) ended at slice 23 and 82.1 % of base's exports agree with R; M4 (numerics) is complete with the random streams, the special functions, the continuous distributions, the discrete, rank and studentized-range distributions, the random samplers, the one-dimensional search and polynomial roots, the multi-dimensional optimisers `optim`, `optimHess` and `constrOptim` and `integrate` (`SANN`, `nlm` and `nlminb` stay refused); M5 to M8 are planned."
 ---
 
 **go-embedded-r is in development.
-[v0.32.1](https://github.com/go-embedded-r/r/releases/tag/v0.32.1) (2026-11-29)
+[v0.33.0](https://github.com/go-embedded-r/r/releases/tag/v0.33.0) (2026-11-29)
 of [go-embedded-r/r](https://github.com/go-embedded-r/r) completes milestone M0
 (the oracle harness, against the pinned GNU R 4.6.2), milestone M1 (the
 parser and `deparse`, package `syntax`), which agrees with R's tree, tokens,
@@ -52,7 +52,7 @@ The `r` cells of [go-notebook](https://go-notebook.github.io/), the way
 | --- | --- |
 | [Plan]({{< relref "plan" >}}) | the milestones: M0 and M1 done, M2 done, M3 in progress, M4 to M8 planned |
 | [M3 plan / base coverage]({{< relref "m3-plan" >}}) | the plan for base R, the coverage metric (82.1 % at v0.28.0) and how it is measured, collation |
-| [M4 plan / numerics]({{< relref "m4-plan" >}}) | the plan for numerics: the random streams (slice 24, v0.26.0), the special functions (slice 25, v0.27.0), the continuous distributions (slice 26, v0.28.0), the discrete, rank and studentized-range distributions (slice 27, v0.29.0), the random samplers (slice 28, v0.30.0), `optimize`, `uniroot` and `polyroot` (slice 29, v0.31.0), `optim`, `optimHess` and `constrOptim` (slice 30, v0.32.0), d/p/q/r of `stats`, optimisers and `integrate`; the contract of each slice and the upstream gaps |
+| [M4 plan / numerics]({{< relref "m4-plan" >}}) | the plan for numerics: the random streams (slice 24, v0.26.0), the special functions (slice 25, v0.27.0), the continuous distributions (slice 26, v0.28.0), the discrete, rank and studentized-range distributions (slice 27, v0.29.0), the random samplers (slice 28, v0.30.0), `optimize`, `uniroot` and `polyroot` (slice 29, v0.31.0), `optim`, `optimHess` and `constrOptim` (slice 30, v0.32.0) and `integrate` (slice 31, v0.33.0), which completes M4; the contract of each slice and the upstream gaps |
 | [The parser]({{< relref "parser" >}}) | package `syntax`: the API, the tree, the errors, the bounds, and the parity table with R 4.6.2 |
 | [Deparse]({{< relref "deparse" >}}) | `syntax.Deparse`: parity with R 4.6.2 and the platform divergences |
 | [Evaluator]({{< relref "evaluator" >}}) | M2, package `eval`: the design choices, slices 1 to 4 (175 of 210 primitives and 110 base closures), judged by the oracle |
