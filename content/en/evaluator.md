@@ -522,6 +522,66 @@ as in slice 23, and the distributions (slices 26 and 27). The timing against R i
 deferred (the load was above 100): open item go-embedded-r/r#48; the size is
 tracked as go-embedded-r/r#62.
 
+## The random samplers (slice 28, M4, v0.30.0)
+
+v0.30.0 (slice 28, the fifth slice of M4; [pull request 70](https://github.com/go-embedded-r/r/pull/70)
+and [71](https://github.com/go-embedded-r/r/pull/71); 2026-11-29) adds the random samplers. The plan of M4
+is [M4 plan / numerics]({{< relref "m4-plan" >}}).
+
+**Added**: `rbinom`, `rpois`, `rgamma`, `rbeta`, `rhyper`, `rexp`, `rweibull`,
+`rgeom`, `rnbinom` (`prob` or `mu`), `rchisq`, `rt`, `rf`, `rcauchy`, `rlogis`,
+`rlnorm`, `rmultinom`, `rsignrank` and `rwilcox`, on slice 24's MT19937 uniform
+source. **Contract**: after every call `.Random.seed` is identical to R's (the
+goldens compare it after each draw), and each value is within the bound of the
+transform it applies. **Written from the help pages and the papers, none of
+which could be read in full here**: Ahrens and Dieter 1974 and 1982 (gamma, DOI
+10.1145/358315.358390), Ahrens and Dieter 1982, TOMS 8(2) 163-179 (Poisson),
+Cheng 1978 (beta, DOI 10.1145/359460.359482), Kachitvichyanukul and Schmeiser
+1985 (hypergeometric) and 1988 (binomial); the oracle was used as a behaviour
+oracle only, and no R or nmath source was opened. **Bound** (measured against
+double-double or math/big oracles at the uniform actually drawn): `rweibull`
+0.00 ulp (asserted at 1), `rlnorm` 1.00 ulp (1), `rlogis` 2.00 ulp of the larger
+term (2), `rcauchy` 2.00 ulp (2); the other samplers return integers or are
+exact functions of the draws, so their contract is the stream. **Gates**: 7 118
+goldens agree with R (new shards `testdata/eval/slice28a.R` to `slice28d.R`);
+`rparity evalfuzz` has no slice28 mode (the goldens carry the differential
+check); bombs (`eval/bomb_slice28_test.go`): `rwilcox` and `rhyper` past their
+limits are refused before allocating, and extreme parameters (1e300, 1e-300,
+2^31, 1e15) return in microseconds. **Mutation sweep** of
+`eval/slice28_rng.go` and `slice28_rng2.go`: the first sweeps found guards that a
+lower layer already held (removed) and guards held by a panic only (now value
+tests); the last sweep, with no skip: 63 refusals, 57 caught, 3 caught by a
+panic only (the `rwilcox` NaN and negative guards and the empty-parameter guard
+of the dispatcher, whose removal crashes in `make` or an index; each now has a
+value test, but a sweep that stops at the first red test sees the crash first), 3
+survived, 0 hung. The 3 survivors are the squeeze acceptances of `rgamma` and
+`rpois` and the polynomial form of the gamma quotient, which only save a
+logarithm and so leave every value unchanged; they are now held by counters
+(`rgen.taken`, `eval/slice28_squeeze_test.go`: each shortcut must be taken over
+a fixed stream), and a re-sweep of those three lines gives 3 caught, 0
+survived. **Divergences**: `qhyper` is now bound to a bounded search from the
+mode, and `rhyper` at an argument of INT_MAX or more, which R answers by
+`qhyper`, is refused when the standard deviation exceeds 2^19 (N about 4.4e12 at
+k = N/2) where R answers; `rmultinom` assumes the x86-64 80-bit long double
+(`big.Float` of precision 64), so on a platform whose long double is narrower the
+counts could differ (untested); `rwilcox` is limited to m + n of 2^26; the
+non-central `rchisq`, `rbeta`, `rt` and `rf` are implemented at R level as the
+Poisson mixture and the quotient definitions, and the stream of the non-central
+`rbeta`, `rt` and `rf` is checked by the goldens that exist, not by exhaustive
+fuzz; the `rpois` table for mu below 10 is rebuilt per draw (R caches it; the
+output is identical). `print(rt)` was run once on the oracle to see the shape of
+the function. **Size**: the js wasm of a minimal program grows from 15 417 057
+to 15 605 169 bytes (+1.2 %), wasip1 from 15 367 973 to 15 556 239
+(`testdata/sizebudget.json`). **Clean room**: `eval/baselib/slice28a.R` (468
+tokens) first failed the gate with an exact containment of 0.35 against a stats
+file (the `rgamma` rate/scale check and the non-central wrappers, which the help
+page dictates); it was rewritten from the help text with a different structure,
+and the gate now passes (`RGO_REQUIRE_RSOURCE=1`). **Timing**: deferred, not
+measured here (go-embedded-r/r#48). **CI**: the first main run of this slice
+timed out (`GOOS=wasip1 go test ./eval` under wazero, 10 minutes) because the
+stepped-`qhyper` test took an estimated 280 s there; under WebAssembly it now
+runs one law and one guess (8 s), the native run keeps them all.
+
 ## The discrete, rank and studentized-range distributions (slice 27, M4, v0.29.0)
 
 v0.29.0 (slice 27, the fourth slice of M4; [pull request 69](https://github.com/go-embedded-r/r/pull/69);
