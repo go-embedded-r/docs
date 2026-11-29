@@ -4,7 +4,7 @@ weight: 27
 description: "M4 (numerics and the random streams of R): slices 24 to 31 and 32b are done (v0.34.0, patch v0.34.1), which completes M4 with no refusal left (`SANN`, `nlm` and `nlminb` were refused until v0.34.0); the contract of each slice and the upstream gaps."
 ---
 
-<!-- From docs/m4-plan.md of go-embedded-r/r on main (v0.34.1). Change that first, then here. -->
+<!-- From docs/m4-plan.md of go-embedded-r/r on main (v0.34.2). Change that first, then here. -->
 
 Status: slice 32b done (v0.34.0; patch v0.34.1; see README), which completes M4 (slices 24 to 31 and 32b) with no refusal left: `SANN`, `nlm` and `nlminb` are bound. Slice 31 done (v0.33.0). Slice 30 done (v0.32.0). Slice 29 done (v0.31.0). Slice 28 done (v0.30.0). Slice 27 done (v0.29.0, 82.1 % of base). Slice 26 done (v0.28.0). M3 ended at slice 23 (v0.25.0, 81.1 % of base).
 
@@ -212,6 +212,11 @@ Patch v0.34.1 closes the `polyroot` item above (optimize v0.16.0
 `PolyrootContext`, `PositiveImagFirst`) and the batch-integrand item of the
 integrate section below (integrate v0.5.1: (-Inf, Inf) makes two calls of 15
 nodes as R does); the local `polyRoots` iteration is deleted.
+
+Patch v0.34.2 (optimize v0.16.1, compensated Horner scheme) closes the accuracy
+gap that v0.34.1 left on the Chebyshev polynomial of degree 40 in monomial form:
+the roots are distinct again and the bound of 8 times the evaluation noise
+holds there and on degree 50 (worst measured 2.64).
 
 Slice 32b (v0.34.0) closes the three items: optimize v0.15.0 provides the Nash
 Nelder-Mead, BFGS and CG (R-style counts), SANN, `uncmin`-style `nlm` and a
