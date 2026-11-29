@@ -522,6 +522,14 @@ as in slice 23, and the distributions (slices 26 and 27). The timing against R i
 deferred (the load was above 100): open item go-embedded-r/r#48; the size is
 tracked as go-embedded-r/r#62.
 
+## One-dimensional search and polynomial roots (slice 29, M4, v0.31.0)
+
+v0.31.0 (slice 29, the sixth slice of M4; [pull request 72](https://github.com/go-embedded-r/r/pull/72);
+2026-11-29) adds the one-dimensional search and the polynomial roots. The plan of M4
+is [M4 plan / numerics]({{< relref "m4-plan" >}}).
+
+**Added**: `optimize` (alias `optimise`, with `maximum`), `uniroot` (with `extendInt`, `f.lower`, `f.upper`, `check.conv`, and the result list `root`, `f.root`, `iter`, `init.it`, `estim.prec`) and `polyroot`. `optimize` and `uniroot` are bound to go-numerics/optimize v0.9.0 (`Fminbound`, `Brentq`; `go.mod` moves from v0.6.0), with R's default `tol = .Machine$double.eps^0.25`; `extendInt` is local R code that widens the interval by steps starting at 1 % of its size and doubling. `polyroot` is an Ehrlich-Aberth iteration with Newton-polygon starting radii, the roots sorted by modulus, a pair with the positive imaginary part first. **Bound** (asserted against math/big): the final bracket of `uniroot` contains the exact root and `|root - x*| <= estim.prec`; `optimize` is within `sqrt(eps)*|x| + tol/3`; `polyroot` is within 8 times the noise of evaluating the polynomial (measured worst 2.88). **Gates**: the new goldens (`testdata/eval/slice29a.R`, six shards) agree with Linux R; `gofmt`, `buildscan --vet`, `govulncheck` and the wasip1 lane pass. **Mutation sweep** of `eval/slice29.go`: 8 refusals, 7 caught by an assertion, 0 survived, 1 caught by a panic only (`n <= 1`, which guards an index and cannot be held by a value: the answer is the same for one coefficient). **Bombs** (`eval/bomb_slice29_test.go`): a degree above 2000 is refused (`polynomial degree is too large`), a search that never changes sign stops when its ends stop being finite, and a huge `maxiter` or a tiny `tol` ends. **Size**: the wasm grows to js 15 750 532 and wasip1 15 702 343 (from 15 605 169 and 15 556 239). **Clean room**: the first `slice29a.R` was flagged by the checker and rewritten from the help pages. **Sources**: `?optimize`, `?uniroot`, `?polyroot`; Brent (1973), the Jenkins-Traub algorithm and Bini (1996) were not opened. **Divergences**: `estim.prec` after an exact hit or an extension, and `iter` (and so the last bits of the root), can differ from R by one step (the termination of `Brentq` differs from `zeroin`); `polyroot` returns the roots in another order with other rounding noise, a multiple root is accurate to about 1e-8, and a degree above 2000 or a polynomial the iteration cannot solve is an error; `trace` is ignored.
+
 ## The random samplers (slice 28, M4, v0.30.0)
 
 v0.30.0 (slice 28, the fifth slice of M4; [pull request 70](https://github.com/go-embedded-r/r/pull/70)
