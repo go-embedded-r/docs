@@ -1,12 +1,12 @@
 ---
 title: "M4 plan / numerics"
 weight: 27
-description: "M4 (numerics and the random streams of R): slices 24 to 31 are done (v0.33.0), which completes M4, except `SANN`, `nlm` and `nlminb`, refused pending go-numerics/optimize; the contract of each slice and the upstream gaps."
+description: "M4 (numerics and the random streams of R): slices 24 to 31 and 32b are done (v0.34.0, patch v0.34.1), which completes M4 with no refusal left (`SANN`, `nlm` and `nlminb` were refused until v0.34.0); the contract of each slice and the upstream gaps."
 ---
 
-<!-- From docs/m4-plan.md of go-embedded-r/r on main (v0.33.2). Change that first, then here. -->
+<!-- From docs/m4-plan.md of go-embedded-r/r on main (v0.34.1). Change that first, then here. -->
 
-Status: slice 31 done (v0.33.0; see README), which completes M4 (slices 24 to 31), except what stays refused pending go-numerics/optimize: `SANN`, `nlm` and `nlminb` (slice 30). Slice 30 done (v0.32.0). Slice 29 done (v0.31.0). Slice 28 done (v0.30.0). Slice 27 done (v0.29.0, 82.1 % of base). Slice 26 done (v0.28.0). M3 ended at slice 23 (v0.25.0, 81.1 % of base).
+Status: slice 32b done (v0.34.0; patch v0.34.1; see README), which completes M4 (slices 24 to 31 and 32b) with no refusal left: `SANN`, `nlm` and `nlminb` are bound. Slice 31 done (v0.33.0). Slice 30 done (v0.32.0). Slice 29 done (v0.31.0). Slice 28 done (v0.30.0). Slice 27 done (v0.29.0, 82.1 % of base). Slice 26 done (v0.28.0). M3 ended at slice 23 (v0.25.0, 81.1 % of base).
 
 M4 brings the numerical half of R: the random number streams, the special
 functions of base, the d/p/q/r functions of `stats`, and the optimisers and
@@ -68,8 +68,8 @@ definition, not an approximation, so state equality is exact.
 | 27 (v0.29.0, done for these: binom, pois, geom, hyper, nbinom, wilcox, signrank, ptukey, qtukey, see README; the non-central t, beta, F and chisq stay open) | d/p/q of the discrete and rank families: `binom`, `pois`, `geom`, `nbinom` (`size`/`prob` and `mu`), `hyper`; noncentral `chisq`, `t`, `beta`, `f`; `ptukey`/`qtukey`; `wilcox`, `signrank` | go-statistics/stats v0.1.1 (Binomial, Poisson, Geometric, NegativeBinomial, Hypergeometric, NoncentralChiSquared) | the `mu` parameterisation of `nbinom`, integer-valued checks and warnings, `ncp` dispatch (noncentral χ² with `df = 0` is go-statistics/stats#26, open) | binomial/negative binomial cdf/sf ≤ 3.5 ulp; noncentral χ² pdf ≤ 9.8, cdf ≤ 116, sf ≤ 151 ulp (stats `docs/accuracy.md`); noncentral t/beta/F, Tukey, Wilcoxon and signed-rank have no fleet implementation and wait for the upstream PRs (section 4); until then they are `eval.Unsupported`, not approximated | needs 26's dispatch; the missing families are the main upstream work of M4 |
 | 28 (v0.30.0, done: see README) | `rbinom`, `rpois`, `rgamma`, `rbeta`, `rhyper`, `rexp`, `rweibull`, `rgeom`, `rnbinom`, `rchisq`, `rt`, `rf`, `rcauchy`, `rlogis`, `rlnorm`, `rmultinom`, `rsignrank`, `rwilcox` | the samplers of section 4 (go-statistics), driven by slice 24's uniform source | argument recycling and the draw order across a vector of parameters | streams: the `.Random.seed` after each call equals the oracle's (exact: same draws consumed); values within the bound of the transform they apply (for example, rweibull by inversion within 1 ulp of the exact inverse at the drawn uniform) | needs 24 and 26; R's streams follow R's algorithms, not NumPy's, so stats' `Rvs` cannot be reused |
 | 29 (v0.31.0, done: see README) | `optimize`/`optimise`, `uniroot` (with `extendInt`), `polyroot` | go-numerics/optimize v0.9.0 (`Fminbound`, `Brentq`) | R's tolerance conventions (`tol = .Machine$double.eps^0.25`), the result lists (`root`, `f.root`, `iter`, `init.it`, `estim.prec`), `extendInt` until upstream D2 lands | root: the final bracket contains a `math/big` root, and its width is within R's documented `tol`; minimiser: within eps·abs(x) + tol/3 of the `math/big` minimiser (?optimize); `polyroot`: each root within a stated relative bound of the `math/big` (or mpmath `polyroots`) root, the bound set after measurement | Brent (1973) in both (?optimize, ?uniroot cite it; ?uniroot names netlib `c/brent.shar` `zeroin.c`); small and much used inside other R code |
-| 30 (v0.32.0, done except SANN, `nlm`, `nlminb`: see README) | `optim` (Nelder-Mead, BFGS, CG, L-BFGS-B, SANN, Brent), `optimHess`, `constrOptim`, `nlm`, `nlminb` | go-numerics/optimize v0.9.0 (`Minimize` with `NelderMead`, `BFGS`, `CG`, `L-BFGS-B`; `ApproxFprime`) | `control` (`fnscale`, `parscale`, `ndeps`, `maxit`, `abstol`, `reltol`, `REPORT`, `trace`), the result list (`par`, `value`, `counts`, `convergence`, `message`, `hessian`), SANN's cooling `temp / log(((t-1) %/% tmax)*tmax + exp(1))` (?optim) | minimiser within ‖x − x\*‖ ≤ 1e-8·max(1, ‖x\*‖) and f within 1e-12 relative of the known optimum refined in double-double, on the MGH problems (the bound of optimize's roadmap); R's `counts` recorded, not asserted, where the method differs (section 4) | uses 29 for `method = "Brent"`; the optimisers in optimize today follow SciPy, so this slice is where most divergence from R's iterates is expected |
-| 31 (v0.33.0, done: see README; since v0.33.2 `f` is called once per rule with a vector of nodes, as R does, through `QuadBatch` of go-numerics/integrate v0.5.0) | `integrate` | go-numerics/integrate v0.5.0 (`QuadBatch`; `Quad` until v0.33.1) | `rel.tol` default `.Machine$double.eps^0.25`, the check `rel.tol ≥ max(50·eps, 0.5e-28)` (?integrate), `subdivisions`, the `integrate` object and its `print` | true error within the requested tolerance against mpmath `quad`, and `abs.error` bounds it (integrate's roadmap oracle rule) | ?integrate: QUADPACK `dqags`/`dqagi` (Piessens et al. 1983), which `Quad` provides; R calls `f` with a **vector** of nodes, see the upstream batch integrand |
+| 30 (v0.32.0; SANN, `nlm`, `nlminb` and the Nash methods in v0.34.0, slice 32b: see README) | `optim` (Nelder-Mead, BFGS, CG, L-BFGS-B, SANN, Brent), `optimHess`, `constrOptim`, `nlm`, `nlminb` | go-numerics/optimize v0.9.0 (`Minimize` with `NelderMead`, `BFGS`, `CG`, `L-BFGS-B`; `ApproxFprime`) | `control` (`fnscale`, `parscale`, `ndeps`, `maxit`, `abstol`, `reltol`, `REPORT`, `trace`), the result list (`par`, `value`, `counts`, `convergence`, `message`, `hessian`), SANN's cooling `temp / log(((t-1) %/% tmax)*tmax + exp(1))` (?optim) | minimiser within ‖x − x\*‖ ≤ 1e-8·max(1, ‖x\*‖) and f within 1e-12 relative of the known optimum refined in double-double, on the MGH problems (the bound of optimize's roadmap); R's `counts` recorded, not asserted, where the method differs (section 4) | uses 29 for `method = "Brent"`; the optimisers in optimize today follow SciPy, so this slice is where most divergence from R's iterates is expected |
+| 31 (v0.33.0, done: see README; since v0.33.2 `f` is called once per rule with a vector of nodes, as R does, through `QuadBatch` of go-numerics/integrate v0.5.0, and on (-Inf, Inf) as two calls of 15 nodes since v0.34.1, integrate v0.5.1) | `integrate` | go-numerics/integrate v0.5.0 (`QuadBatch`; `Quad` until v0.33.1) | `rel.tol` default `.Machine$double.eps^0.25`, the check `rel.tol ≥ max(50·eps, 0.5e-28)` (?integrate), `subdivisions`, the `integrate` object and its `print` | true error within the requested tolerance against mpmath `quad`, and `abs.error` bounds it (integrate's roadmap oracle rule) | ?integrate: QUADPACK `dqags`/`dqagi` (Piessens et al. 1983), which `Quad` provides; R calls `f` with a **vector** of nodes, see the upstream batch integrand |
 
 `nls`, `deriv`, `splinefun`, `approxfun`, `fft` and `convolve` were read in
 their help pages but belong with the modelling work of M5 (`nls` uses PORT
@@ -195,7 +195,30 @@ repository. Until a gap lands, the R function it serves is
   (1985), cited by ?nlm;
 - `polyroot`: no polynomial root finder exists in go-numerics or go-ndarray
   (searched in the module cache); Jenkins & Traub (1972) Algorithm 419
-  (?polyroot). The repository is agreed with the owners.
+  (?polyroot). The repository is agreed with the owners. Slice 29 (v0.31.0)
+  implements it locally in `eval/slice29.go` (an Ehrlich-Aberth iteration with
+  Newton-polygon starting radii, not Jenkins-Traub; the roots come back in a
+  different order and with different rounding noise than R's), so the upstream
+  gap stays open.
+
+Slice 30 (v0.32.0) binds `optim` to optimize v0.9.0's `Minimize` and leaves
+`SANN`, `nlm` and `nlminb` refused (an R-level `stop` and two refusing
+builtins) until the owners decide on the three items above: `nlminb` (PORT),
+`nlm` (Dennis-Schnabel) and SANN are not written locally. The iterates, stopping
+rules and counts of Nelder-Mead, BFGS, CG and L-BFGS-B are the library's (SciPy's),
+not R's; the contract is the minimiser and value bound of row 30.
+
+Patch v0.34.1 closes the `polyroot` item above (optimize v0.16.0
+`PolyrootContext`, `PositiveImagFirst`) and the batch-integrand item of the
+integrate section below (integrate v0.5.1: (-Inf, Inf) makes two calls of 15
+nodes as R does); the local `polyRoots` iteration is deleted.
+
+Slice 32b (v0.34.0) closes the three items: optimize v0.15.0 provides the Nash
+Nelder-Mead, BFGS and CG (R-style counts), SANN, `uncmin`-style `nlm` and a
+`nlminb` that is not PORT. `optim`'s Nelder-Mead, BFGS and CG move to the Nash
+methods; `optim(method = "SANN")`, `nlm` and `nlminb` are bound. Divergences
+(iterates and some codes of `nlm`, `nlminb` codes 3/6/7 never produced, SANN's
+e-1 constant, CG variants 1 and 3 on 5 of 21 runs) are listed in the README.
 
 **go-numerics/integrate**:
 
