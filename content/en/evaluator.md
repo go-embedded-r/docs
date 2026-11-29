@@ -522,6 +522,10 @@ as in slice 23, and the distributions (slices 26 and 27). The timing against R i
 deferred (the load was above 100): open item go-embedded-r/r#48; the size is
 tracked as go-embedded-r/r#62.
 
+## Position of `.Random.seed` (patch v0.33.1)
+
+[v0.33.1](https://github.com/go-embedded-r/r/releases/tag/v0.33.1) ([pull request 77](https://github.com/go-embedded-r/r/pull/77); 2026-11-29) moves go-ndarray to v0.47.0, whose `MT19937.SetState` returns an error for a position outside [0, 624]. The two places that load a generator (`set.seed` and the reading of `.Random.seed`) normalise the position first, so the error is reached only by a bug; it is reported (a panic in `rngSeed`, an R error in the loader), never dropped. **Measured against R 4.6.2 on Linux, as a black box** (assign `.Random.seed`, then draw): a position of 0, 624 or 626 and above regenerates the table; 625 re-initialises it with the default seeding; 1 to 623 are used as they are. **Divergence**: for a negative position R reads outside its state (-1 and -2 read the seed vector itself, larger magnitudes read other memory), and for `NA` or -2147483647 it segfaults; we refuse all of these with the R error `'.Random.seed[2]' is not a valid position`. Goldens: `testdata/eval/slice32a.R` (`runif`, `sample`, `rnorm` rounded to 9 digits, at positions 0, 1, 623, 624, 625, 626, 700, 1000000, 2147483647). **Mutation sweep** of the two `SetState` checks in `eval/slice24.go` (`-sites all`): 2 sites, 2 caught, 0 survived. go-numerics/optimize v0.11.0 and special v0.22.2 are not taken yet: sum.golang.org could not verify them.
+
 ## Numerical integration (slice 31, M4, v0.33.0)
 
 v0.33.0 (slice 31, the eighth and last slice of M4; [pull request 76](https://github.com/go-embedded-r/r/pull/76);

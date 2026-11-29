@@ -4,7 +4,7 @@ weight: 26
 description: "M3 (base R, clean room) has started: the plan, the coverage metric (82.1 % of base's 1 362 exports agree with R 4.6.2 at v0.28.0), and how it is measured."
 ---
 
-<!-- From docs/m3-plan.md and the README of go-embedded-r/r on main (v0.33.0). Change those first, then here. -->
+<!-- From docs/m3-plan.md and the README of go-embedded-r/r on main (v0.33.1). Change those first, then here. -->
 
 **M3 has started.** M2 gave an evaluator with 175 of R's 210 primitives; M3 is the
 rest of what `library(base)` exports (1 152 closures). The first slice of M3 is
