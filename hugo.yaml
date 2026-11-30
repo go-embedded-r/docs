@@ -72,14 +72,14 @@ menu:
         icon: github
 
 params:
-  description: "go-embedded-r (in development, r v0.34.2: milestones M0, the oracle harness, M1, the parser with deparse, and M2, the evaluator, are done; M3, base R, ended at slice 23 with 81.6 % of base's exports agreeing with R at v0.26.0 (82.1 % from v0.27.0 to v0.34.2); M4, numerics, is complete with the random streams, the special functions, the continuous distributions, the discrete, rank and studentized-range distributions, the random samplers, the one-dimensional search and polynomial roots, the multi-dimensional optimisers (including `SANN`, `nlm` and `nlminb`) and `integrate`, with no refusal left; M5 to M8 are planned): an R interpreter in pure Go that can be embedded, for the r cells of go-notebook and its WebAssembly playground."
+  description: "go-embedded-r (in development, r v0.34.3: milestones M0, the oracle harness, M1, the parser with deparse, and M2, the evaluator, are done; M3, base R, ended at slice 23 with 81.6 % of base's exports agreeing with R at v0.26.0 (82.1 % from v0.27.0 to v0.34.3); M4, numerics, is complete with the random streams, the special functions, the continuous distributions, the discrete, rank and studentized-range distributions, the random samplers, the one-dimensional search and polynomial roots, the multi-dimensional optimisers (including `SANN`, `nlm` and `nlminb`) and `integrate`, with no refusal left; M5 to M8 are planned): an R interpreter in pure Go that can be embedded, for the r cells of go-notebook and its WebAssembly playground."
 
   # The release of each library these pages describe, "main" while it has no
   # tag. The newest minor version among the tagged ones is the documentation's
   # version label (v0.1.2 -> 0.1): the CI reads it here. The interpreter is
-  # tagged v0.34.2, so the documentation is version 0.34.
+  # tagged v0.34.3, so the documentation is version 0.34.
   libraries:
-    r: "v0.34.2"
+    r: "v0.34.3"
   versions:
     # The version selector shows "main" with the development icon.
     development: "main"
