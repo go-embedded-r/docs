@@ -7,7 +7,7 @@
 <https://go-embedded-r.github.io/docs/>.
 
 A [Hugo](https://gohugo.io/) site with the [tannevaled/hextra](https://github.com/tannevaled/hextra)
-fork of the [Hextra](https://github.com/imfing/hextra) theme (pinned to v0.16.0),
+fork of the [Hextra](https://github.com/imfing/hextra) theme (pinned to v0.26.0),
 built the same way as the [go-embedded-julia documentation](https://github.com/go-embedded-julia/docs).
 The organization is **in development**: milestones M0 (the oracle harness) and
 M1 (the parser and deparse) are done, and M2 (the
@@ -46,7 +46,7 @@ which `latest/` follows; the older versions stay as published.
 | `layouts/_partials/favicons.html` | the mark as favicon |
 | `static/images/brand/svg/go-embedded-r.svg` | the mark (no brand repository yet) |
 | `assets/css/custom.css` | the brand colour as Hextra's primary colour, the table headers |
-| `themes/hextra` | submodule: [tannevaled/hextra](https://github.com/tannevaled/hextra), pinned to v0.16.0 |
+| `themes/hextra` | submodule: [tannevaled/hextra](https://github.com/tannevaled/hextra), pinned to v0.26.0 |
 | `scripts/publish-version.sh` | puts one build into a `gh-pages` checkout and rewrites `versions.json`, `latest` and the root redirect |
 
 ## Working locally
